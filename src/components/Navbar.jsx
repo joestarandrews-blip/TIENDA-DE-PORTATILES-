@@ -9,33 +9,34 @@ const enlaces = [
 
 function clasesEnlace({ isActive }) {
   const base =
-    "block rounded-md px-3 py-2 text-base font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 md:text-sm";
+    "block rounded-sm px-3 py-2 font-display text-base font-semibold uppercase tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-volt md:text-sm";
   return isActive
-    ? `${base} bg-blue-600 text-white`
-    : `${base} text-slate-200 hover:bg-slate-800 hover:text-white`;
+    ? `${base} bg-electric text-black`
+    : `${base} text-neutral-300 hover:text-volt`;
 }
 
 export default function Navbar() {
   const [menuAbierto, setMenuAbierto] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 bg-slate-900 shadow-md">
+    <header className="sticky top-0 z-50 border-b border-electric/40 bg-black">
       <nav
         aria-label="Navegación principal"
-        className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6"
+        className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2 sm:px-6"
       >
         <Link
           to="/"
           onClick={() => setMenuAbierto(false)}
-          className="flex items-center gap-2 rounded-md text-lg font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+          className="flex items-center gap-2 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-volt"
         >
-          <span
-            aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600 text-sm font-bold"
-          >
-            PC
+          <img
+            src="/logo-mark.jpg"
+            alt="Logo de PC expercs: portátil rodeado de tarjetas de colores"
+            className="h-11 w-auto"
+          />
+          <span className="font-display text-lg font-bold italic uppercase tracking-wider text-volt">
+            PC expercs
           </span>
-          PC expercs
         </Link>
 
         <ul className="hidden items-center gap-1 md:flex">
@@ -54,7 +55,7 @@ export default function Navbar() {
           aria-expanded={menuAbierto}
           aria-controls="menu-movil"
           aria-label={menuAbierto ? "Cerrar menú" : "Abrir menú"}
-          className="inline-flex items-center justify-center rounded-md p-2 text-slate-200 hover:bg-slate-800 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 md:hidden"
+          className="inline-flex items-center justify-center rounded-sm p-2 text-neutral-300 hover:text-volt focus:outline-none focus-visible:ring-2 focus-visible:ring-volt md:hidden"
         >
           {menuAbierto ? (
             <svg
@@ -83,7 +84,7 @@ export default function Navbar() {
       </nav>
 
       {menuAbierto && (
-        <div id="menu-movil" className="border-t border-slate-800 px-4 pb-4 md:hidden">
+        <div id="menu-movil" className="border-t border-neutral-800 bg-black px-4 pb-4 md:hidden">
           <ul className="mt-2 flex flex-col gap-1">
             {enlaces.map((enlace) => (
               <li key={enlace.to}>

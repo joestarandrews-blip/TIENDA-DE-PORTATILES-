@@ -1,1 +1,33 @@
 @import "tailwindcss";
+
+@theme {
+  --color-electric: #ff6a00;
+  --color-electric-soft: #ff8a33;
+  --color-volt: #ffe600;
+  --font-display: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes marquee-reverse {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background-color: #000000;
+  color: #e5e5e5;
+}
+
+::selection {
+  background-color: #ffe600;
+  color: #000000;
+}
