@@ -1,0 +1,15 @@
+# Dependencias
+node_modules
+
+# Compilado de producción
+dist
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Registros y archivos temporales
+*.log
+.DS_Store
+.vite
