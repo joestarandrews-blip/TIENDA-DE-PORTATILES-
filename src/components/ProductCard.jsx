@@ -8,7 +8,7 @@ const ETIQUETAS = {
 
 function formatearPrecio(precio) {
   if (!precio) return "Consultar";
-  return `Bs ${precio.toLocaleString("es-BO")}`;
+  return `US$ ${precio.toLocaleString("en-US")}`;
 }
 
 export default function ProductCard({ producto }) {
