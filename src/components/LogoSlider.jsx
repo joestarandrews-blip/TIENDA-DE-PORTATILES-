@@ -1,24 +1,10 @@
 import { useEffect, useRef } from "react";
+import { lineasGamer, marcas } from "../data/logos.js";
 
-const marcas = [
-  { nombre: "HP", detalle: "Pavilion · Victus · OmniBook" },
-  { nombre: "Lenovo", detalle: "IdeaPad · LOQ · Legion" },
-  { nombre: "ASUS", detalle: "VivoBook · TUF · ROG" },
-  { nombre: "Acer", detalle: "Aspire · Nitro" },
-  { nombre: "Dell", detalle: "Inspiron · G-Series" },
-  { nombre: "MSI", detalle: "Thin · Cyborg · Vector" },
-];
-
-const modelosGamer = [
-  "HP Victus",
-  "Lenovo LOQ",
-  "Lenovo Legion",
-  "ASUS TUF Gaming",
-  "Acer Nitro",
-  "MSI Cyborg",
-  "MSI Thin",
-  "MSI Vector",
-];
+const VELOCIDAD_MARCAS = 0.55;
+const VELOCIDAD_GAMER = 0.7;
+const DURACION_PASO = 420;
+const DURACION_PAUSA = 2500;
 
 function Flecha({ direccion, onClick, etiqueta }) {
   const izquierda = direccion === "izquierda";
@@ -36,93 +22,148 @@ function Flecha({ direccion, onClick, etiqueta }) {
   );
 }
 
-function ItemMarca({ nombre, detalle }) {
+function TarjetaLogo({ nombre, archivo }) {
   return (
-    <div className="group flex min-w-[220px] shrink-0 items-center gap-4 rounded-sm border border-neutral-800 bg-neutral-900/70 px-5 py-4 transition-colors hover:border-electric/60 hover:bg-neutral-900">
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-sm border border-electric/30 bg-black font-display text-lg font-bold text-volt">
-        {nombre.slice(0, 2).toUpperCase()}
-      </div>
-      <div>
-        <p className="font-display text-lg font-bold uppercase tracking-wide text-white group-hover:text-volt">{nombre}</p>
-        <p className="text-xs text-neutral-400">{detalle}</p>
-      </div>
+    <div className="flex h-20 w-[132px] shrink-0 items-center justify-center rounded-sm border border-neutral-800 bg-neutral-900/70 px-3 py-3 transition-colors hover:border-electric/60 hover:bg-neutral-900 sm:h-24 sm:w-[168px]">
+      <img
+        src={`/logos-de-marcas/${archivo}`}
+        alt={`Logo de ${nombre}`}
+        decoding="async"
+        draggable={false}
+        className="h-full w-full object-contain"
+      />
     </div>
   );
 }
 
-function ItemGamer({ nombre }) {
-  return (
-    <div className="flex min-w-[190px] shrink-0 items-center gap-3 rounded-sm border border-neutral-800 bg-black/60 px-4 py-3 transition-colors hover:border-volt/60">
-      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-electric shadow-[0_0_8px_rgba(255,106,0,0.9)]" />
-      <span className="font-display text-sm font-semibold uppercase tracking-wide text-neutral-200">{nombre}</span>
-    </div>
-  );
-}
-
-function FilaCarrusel({ items, renderItem, velocidad = 0.45, etiqueta }) {
-  const contenedorRef = useRef(null);
-  const pausaRef = useRef(false);
+function Carrusel({ items, etiqueta, velocidad }) {
+  const pistaRef = useRef(null);
+  const offsetRef = useRef(0);
+  const vueltaRef = useRef(0);
+  const pausaHastaRef = useRef(0);
+  const pasoManualRef = useRef(null);
+  const arrastreRef = useRef(null);
   const rafRef = useRef(0);
   const copia = [...items, ...items, ...items];
 
   useEffect(() => {
-    const contenedor = contenedorRef.current;
-    if (!contenedor) return undefined;
+    const pista = pistaRef.current;
+    if (!pista) return undefined;
 
-    const ajustarInicio = () => {
-      const tercio = contenedor.scrollWidth / 3;
-      if (contenedor.scrollLeft < tercio * 0.5 || contenedor.scrollLeft > tercio * 1.5) {
-        contenedor.scrollLeft = tercio;
-      }
+    const normalizar = () => {
+      const vuelta = vueltaRef.current;
+      if (vuelta > 0) offsetRef.current = ((offsetRef.current % vuelta) + vuelta) % vuelta;
     };
 
-    contenedor.scrollLeft = contenedor.scrollWidth / 3;
+    const medir = () => {
+      const primero = pista.children[0];
+      const inicioSegundaCopia = pista.children[items.length];
+      if (!primero || !inicioSegundaCopia) return;
+      const ancho = inicioSegundaCopia.getBoundingClientRect().left - primero.getBoundingClientRect().left;
+      if (ancho > 0) vueltaRef.current = ancho;
+      normalizar();
+    };
 
-    const animar = () => {
-      if (!pausaRef.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        contenedor.scrollLeft += velocidad;
-        const tercio = contenedor.scrollWidth / 3;
-        if (contenedor.scrollLeft >= tercio * 2) contenedor.scrollLeft -= tercio;
+    const animar = (ahora) => {
+      const paso = pasoManualRef.current;
+      if (paso) {
+        const avance = Math.min(1, (ahora - paso.inicio) / DURACION_PASO);
+        const suavizado = 1 - Math.pow(1 - avance, 3);
+        offsetRef.current = paso.desde + (paso.hasta - paso.desde) * suavizado;
+        if (avance === 1) pasoManualRef.current = null;
+      } else if (!arrastreRef.current && ahora >= pausaHastaRef.current) {
+        offsetRef.current += velocidad;
       }
+
+      normalizar();
+      pista.style.transform = `translate3d(${-offsetRef.current}px, 0, 0)`;
       rafRef.current = window.requestAnimationFrame(animar);
     };
 
+    medir();
+    pista.style.transform = `translate3d(${-offsetRef.current}px, 0, 0)`;
     rafRef.current = window.requestAnimationFrame(animar);
-    window.addEventListener("resize", ajustarInicio);
+
+    const observador = new ResizeObserver(medir);
+    observador.observe(pista);
+
     return () => {
       window.cancelAnimationFrame(rafRef.current);
-      window.removeEventListener("resize", ajustarInicio);
+      observador.disconnect();
     };
-  }, [velocidad]);
+  }, [items.length, velocidad]);
 
   const mover = (direccion) => {
-    const contenedor = contenedorRef.current;
-    if (!contenedor) return;
-    const tercio = contenedor.scrollWidth / 3;
-    if (contenedor.scrollLeft <= 10) contenedor.scrollLeft += tercio;
-    if (contenedor.scrollLeft >= tercio * 2 - 10) contenedor.scrollLeft -= tercio;
-    contenedor.scrollBy({ left: direccion * 320, behavior: "smooth" });
+    const pista = pistaRef.current;
+    if (!pista) return;
+    const primero = pista.children[0];
+    const segundo = pista.children[1];
+    const paso =
+      primero && segundo
+        ? segundo.getBoundingClientRect().left - primero.getBoundingClientRect().left
+        : 150;
+    const ahora = performance.now();
+    pasoManualRef.current = {
+      desde: offsetRef.current,
+      hasta: offsetRef.current + direccion * paso,
+      inicio: ahora,
+    };
+    pausaHastaRef.current = ahora + DURACION_PASO + DURACION_PAUSA;
+  };
+
+  const iniciarArrastre = (evento) => {
+    if (evento.pointerType === "mouse" && evento.button !== 0) return;
+    pasoManualRef.current = null;
+    arrastreRef.current = { x: evento.clientX, offset: offsetRef.current, id: evento.pointerId };
+    evento.currentTarget.setPointerCapture(evento.pointerId);
+  };
+
+  const arrastrar = (evento) => {
+    const arrastre = arrastreRef.current;
+    if (!arrastre || arrastre.id !== evento.pointerId) return;
+    offsetRef.current = arrastre.offset - (evento.clientX - arrastre.x);
+  };
+
+  const soltar = (evento) => {
+    const arrastre = arrastreRef.current;
+    if (!arrastre || arrastre.id !== evento.pointerId) return;
+    arrastreRef.current = null;
+    pausaHastaRef.current = performance.now() + DURACION_PAUSA;
+    if (evento.currentTarget.hasPointerCapture(evento.pointerId)) {
+      evento.currentTarget.releasePointerCapture(evento.pointerId);
+    }
   };
 
   return (
     <div className="flex items-center gap-2 sm:gap-3">
       <Flecha direccion="izquierda" onClick={() => mover(-1)} etiqueta={`Desplazar ${etiqueta} a la izquierda`} />
       <div
-        ref={contenedorRef}
-        className="flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        onMouseEnter={() => { pausaRef.current = true; }}
-        onMouseLeave={() => { pausaRef.current = false; }}
-        onFocusCapture={() => { pausaRef.current = true; }}
-        onBlurCapture={() => { pausaRef.current = false; }}
-        onTouchStart={() => { pausaRef.current = true; }}
-        onTouchEnd={() => { window.setTimeout(() => { pausaRef.current = false; }, 1800); }}
-        aria-label={etiqueta}
+        role="group"
+        aria-label={`Carrusel de ${etiqueta}`}
+        className="relative flex-1 cursor-grab touch-pan-y select-none overflow-hidden active:cursor-grabbing"
+        onPointerDown={iniciarArrastre}
+        onPointerMove={arrastrar}
+        onPointerUp={soltar}
+        onPointerCancel={soltar}
       >
-        <div className="flex w-max gap-4 px-1 py-1">
-          {copia.map((item, index) => (
-            <div key={index}>{renderItem(item, index)}</div>
+        <div ref={pistaRef} className="flex w-max gap-3 will-change-transform sm:gap-4">
+          {copia.map((item, indice) => (
+            <div
+              key={`${item.nombre}-${indice}`}
+              aria-hidden={indice >= items.length ? "true" : undefined}
+            >
+              <TarjetaLogo {...item} />
+            </div>
           ))}
         </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-black to-transparent sm:w-10"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-6 bg-gradient-to-l from-black to-transparent sm:w-10"
+        />
       </div>
       <Flecha direccion="derecha" onClick={() => mover(1)} etiqueta={`Desplazar ${etiqueta} a la derecha`} />
     </div>
@@ -144,22 +185,12 @@ export default function LogoSlider() {
         </p>
 
         <div className="mt-8 space-y-4">
-          <FilaCarrusel
-            items={marcas}
-            etiqueta="marcas de portátiles"
-            velocidad={0.45}
-            renderItem={(marca) => <ItemMarca {...marca} />}
-          />
-          <FilaCarrusel
-            items={modelosGamer}
-            etiqueta="modelos gamer"
-            velocidad={0.55}
-            renderItem={(modelo) => <ItemGamer nombre={modelo} />}
-          />
+          <Carrusel items={marcas} etiqueta="marcas de portátiles" velocidad={VELOCIDAD_MARCAS} />
+          <Carrusel items={lineasGamer} etiqueta="líneas gamer" velocidad={VELOCIDAD_GAMER} />
         </div>
 
         <p className="mt-4 text-center text-xs text-neutral-500">
-          Usa las flechas para mover el carrusel. Se desplaza automáticamente y se pausa al interactuar.
+          Se desplaza automáticamente. Usa las flechas o desliza para moverlo: al soltar, vuelve a girar solo.
         </p>
       </div>
     </section>

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import TarjetaBeneficio from "../components/TarjetaBeneficio.jsx";
 import TarjetaCategoria from "../components/TarjetaCategoria.jsx";
 import LogoSlider from "../components/LogoSlider.jsx";
+import { categorias } from "../data/categorias.js";
 
 const URL_WHATSAPP = "https://wa.me/59163446087";
 const URL_MAPA = "https://maps.app.goo.gl/rzyZ1f1a834b1vaG6";
@@ -49,33 +50,6 @@ const beneficios = [
         <path strokeLinecap="round" strokeLinejoin="round" d="M2 19h20" />
       </svg>
     ),
-  },
-];
-
-const categorias = [
-  {
-    nombre: "Celeron",
-    descripcion: "Equipos económicos para tareas básicas, estudio y oficina.",
-  },
-  {
-    nombre: "Core i3",
-    descripcion: "Rendimiento equilibrado para el trabajo y el día a día.",
-  },
-  {
-    nombre: "Core i5",
-    descripcion: "Potencia para multitarea, productividad y estudio exigente.",
-  },
-  {
-    nombre: "Core i7",
-    descripcion: "Alto rendimiento para diseño, edición y desarrollo.",
-  },
-  {
-    nombre: "Ultra",
-    descripcion: "Portátiles ultraligeros con batería de larga duración.",
-  },
-  {
-    nombre: "Gamer",
-    descripcion: "Gráficos dedicados y alto rendimiento para jugar sin límites.",
   },
 ];
 
